@@ -20,5 +20,13 @@ services:
       db:
         condition: service_healthy
 
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://backend:4000
+    ports: ["3000:3000"]
+    depends_on: [backend]
+
 volumes:
   dbdata:

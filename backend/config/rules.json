@@ -1,0 +1,6 @@
+{
+  "serviceIntervalDays": 180,
+  "overdueGraceDays": 90,
+  "fuelWarningBelow": 25,
+  "fuelCriticalBelow": 10
+}

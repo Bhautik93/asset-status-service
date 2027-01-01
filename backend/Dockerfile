@@ -10,6 +10,8 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev
 COPY --from=build /app/dist ./dist
+COPY config ./config
+COPY migrations ./migrations
 USER node
 EXPOSE 4000
-CMD ["npm", "start"]
+CMD ["sh", "-c", "node dist/db/run-migrate.js && node dist/index.js"]

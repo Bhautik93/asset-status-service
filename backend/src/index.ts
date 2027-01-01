@@ -1,11 +1,8 @@
-import express from 'express';
+import { createApp } from './app.js';
+import { jwtSecret } from './modules/auth/auth.middleware.js';
 
-const app = express();
-app.use(express.json());
-
-app.get('/health', (_req, res) => {
-  res.json({ status: 'ok' });
-});
+jwtSecret(); // stop at startup if the secret is missing
+const app = createApp();
 
 if (!process.env.VERCEL) {
   app.listen(4000, () => console.log('API on http://localhost:4000'));

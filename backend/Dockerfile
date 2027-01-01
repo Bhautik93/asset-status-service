@@ -14,4 +14,4 @@ COPY config ./config
 COPY migrations ./migrations
 USER node
 EXPOSE 4000
-CMD ["sh", "-c", "node dist/db/run-migrate.js && node dist/index.js"]
+CMD ["sh", "-c", "node dist/db/run-migrate.js && node dist/db/seed-users.js && node dist/index.js"]

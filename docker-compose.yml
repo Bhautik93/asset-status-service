@@ -16,6 +16,10 @@ services:
     ports: ["4000:4000"]
     environment:
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/assets
+      JWT_SECRET: ${JWT_SECRET}
+      SEED_VIEWER_PASSWORD: ${SEED_VIEWER_PASSWORD}
+      SEED_OPERATOR_PASSWORD: ${SEED_OPERATOR_PASSWORD}
+      COOKIE_SECURE: ${COOKIE_SECURE}
     depends_on:
       db:
         condition: service_healthy

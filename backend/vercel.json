@@ -1,0 +1,5 @@
+{
+  "functions": {
+    "src/index.ts": { "includeFiles": "config/**" }
+  }
+}

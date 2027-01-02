@@ -1,11 +1,14 @@
 import cookieParser from 'cookie-parser';
-import express, { type ErrorRequestHandler } from 'express';
-import helmet from 'helmet';
+import express, { type ErrorRequestHandler, type RequestHandler } from 'express';
+import helmetImport from 'helmet';
 import { assetRepository, type AssetRepository } from './modules/assets/assets.repository.js';
 import { assetRoutes } from './modules/assets/assets.routes.js';
 import { authRepository, type AuthRepository } from './modules/auth/auth.repository.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { loadRules } from './modules/rules/rules.config.js';
+
+// Vercel's type check reads helmet's CommonJS types, so the function type is stated here.
+const helmet = helmetImport as unknown as () => RequestHandler;
 
 export function createApp(
   repository: AuthRepository = authRepository,

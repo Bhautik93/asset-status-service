@@ -3,6 +3,7 @@
 import { isAxiosError } from 'axios';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import AssetMap from '@/components/AssetMap';
 import AssetForm from '@/components/AssetForm';
 import { api } from '@/lib/api';
 import type { Asset, AssetType, Status, User } from '@/lib/types';
@@ -62,6 +63,7 @@ export default function Dashboard() {
   const [data, setData] = useState<DashboardData>();
   const [status, setStatus] = useState<Status | ''>('');
   const [type, setType] = useState<AssetType | ''>('');
+  const [view, setView] = useState<'list' | 'map'>('list');
   const [page, setPage] = useState(1);
   const [version, setVersion] = useState(0);
   const [editing, setEditing] = useState<Asset | 'new'>();
@@ -304,6 +306,32 @@ export default function Dashboard() {
             </div>
 
             <div className="flex flex-col gap-2 sm:flex-row">
+              <div role="group" aria-label="Asset view" className="inline-flex min-h-11 items-center rounded-xl bg-[#f2efe8] p-1">
+                <button
+                  type="button"
+                  aria-pressed={view === 'list'}
+                  onClick={() => setView('list')}
+                  className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                    view === 'list'
+                      ? 'bg-white text-[#26354a] shadow-sm'
+                      : 'text-[#737d89] hover:text-[#26354a]'
+                  }`}
+                >
+                  List
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={view === 'map'}
+                  onClick={() => setView('map')}
+                  className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                    view === 'map'
+                      ? 'bg-white text-[#26354a] shadow-sm'
+                      : 'text-[#737d89] hover:text-[#26354a]'
+                  }`}
+                >
+                  Map
+                </button>
+              </div>
               <label className="sr-only" htmlFor="status-filter">Filter by status</label>
               <select
                 id="status-filter"
@@ -348,90 +376,99 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[900px] text-left text-sm">
-              <thead className="bg-[#fbfaf7] text-[11px] font-semibold uppercase tracking-[0.13em] text-[#77808c]">
-                <tr>
-                  <th scope="col" className="px-5 py-3.5">Asset</th>
-                  <th scope="col" className="px-4 py-3.5">Type</th>
-                  <th scope="col" className="px-4 py-3.5">Status</th>
-                  <th scope="col" className="px-4 py-3.5">Fuel</th>
-                  <th scope="col" className="px-4 py-3.5">Last service</th>
-                  <th scope="col" className="px-4 py-3.5">Condition notes</th>
-                  {operator && <th scope="col" className="px-5 py-3.5 text-right">Action</th>}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#f0ece4]">
-                {data.items.map((asset) => {
-                  const fuelTone =
-                    asset.fuelPercent < 10
-                      ? 'bg-rose-600'
-                      : asset.fuelPercent < 25
-                        ? 'bg-amber-500'
-                        : 'bg-emerald-600';
-
-                  return (
-                    <tr key={asset.assetId} className="transition hover:bg-[#fcfbf8]">
-                      <td className="px-5 py-4">
-                        <p className="font-semibold text-[#243147]">{asset.assetId}</p>
-                        <p className="mt-1 text-xs tabular-nums text-[#818995]">
-                          {asset.latitude.toFixed(3)}, {asset.longitude.toFixed(3)}
-                        </p>
-                      </td>
-                      <td className="px-4 py-4">
-                        <span className="rounded-lg bg-[#f3f0e9] px-2.5 py-1.5 text-xs font-medium capitalize text-[#485467]">
-                          {asset.type}
-                        </span>
-                      </td>
-                      <td className="px-4 py-4"><StatusBadge status={asset.status} /></td>
-                      <td className="px-4 py-4">
-                        <div className="flex items-center gap-2.5">
-                          <div
-                            className="h-1.5 w-16 overflow-hidden rounded-full bg-[#eeeae2]"
-                            role="progressbar"
-                            aria-label={`Fuel level ${asset.fuelPercent}%`}
-                            aria-valuemin={0}
-                            aria-valuemax={100}
-                            aria-valuenow={asset.fuelPercent}
-                          >
-                            <div className={`h-full rounded-full ${fuelTone}`} style={{ width: `${asset.fuelPercent}%` }} />
-                          </div>
-                          <span className="min-w-9 text-xs font-medium tabular-nums text-[#566172]">
-                            {asset.fuelPercent}%
-                          </span>
-                        </div>
-                      </td>
-                      <td className="whitespace-nowrap px-4 py-4 text-sm tabular-nums text-[#566172]">
-                        {asset.lastServiceDate}
-                      </td>
-                      <td className="max-w-56 px-4 py-4 text-xs leading-5 text-[#687281]">
-                        {asset.reasons.length > 0 ? asset.reasons.join('; ') : 'No active alerts'}
-                      </td>
-                      {operator && (
-                        <td className="px-5 py-4 text-right">
-                          <button
-                            onClick={() => setEditing(asset)}
-                            className="rounded-lg border border-[#ded8cb] px-3 py-1.5 text-xs font-semibold text-[#455166] transition hover:border-[#c7a14a] hover:bg-[#fbf8ef] hover:text-[#172235]"
-                          >
-                            Edit
-                          </button>
-                        </td>
-                      )}
+          {view === 'list' ? (
+            <>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[900px] text-left text-sm">
+                  <thead className="bg-[#fbfaf7] text-[11px] font-semibold uppercase tracking-[0.13em] text-[#77808c]">
+                    <tr>
+                      <th scope="col" className="px-5 py-3.5">Asset</th>
+                      <th scope="col" className="px-4 py-3.5">Type</th>
+                      <th scope="col" className="px-4 py-3.5">Status</th>
+                      <th scope="col" className="px-4 py-3.5">Fuel</th>
+                      <th scope="col" className="px-4 py-3.5">Last service</th>
+                      <th scope="col" className="px-4 py-3.5">Condition notes</th>
+                      {operator && <th scope="col" className="px-5 py-3.5 text-right">Action</th>}
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                  </thead>
+                  <tbody className="divide-y divide-[#f0ece4]">
+                    {data.items.map((asset) => {
+                      const fuelTone =
+                        asset.fuelPercent < 10
+                          ? 'bg-rose-600'
+                          : asset.fuelPercent < 25
+                            ? 'bg-amber-500'
+                            : 'bg-emerald-600';
 
-          {data.items.length === 0 && (
-            <div className="px-6 py-16 text-center">
-              <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-[#f3f0e9] text-xl text-[#8d7848]">
-                —
+                      return (
+                        <tr key={asset.assetId} className="transition hover:bg-[#fcfbf8]">
+                          <td className="px-5 py-4">
+                            <p className="font-semibold text-[#243147]">{asset.assetId}</p>
+                            <p className="mt-1 text-xs tabular-nums text-[#818995]">
+                              {asset.latitude.toFixed(3)}, {asset.longitude.toFixed(3)}
+                            </p>
+                          </td>
+                          <td className="px-4 py-4">
+                            <span className="rounded-lg bg-[#f3f0e9] px-2.5 py-1.5 text-xs font-medium capitalize text-[#485467]">
+                              {asset.type}
+                            </span>
+                          </td>
+                          <td className="px-4 py-4"><StatusBadge status={asset.status} /></td>
+                          <td className="px-4 py-4">
+                            <div className="flex items-center gap-2.5">
+                              <div
+                                className="h-1.5 w-16 overflow-hidden rounded-full bg-[#eeeae2]"
+                                role="progressbar"
+                                aria-label={`Fuel level ${asset.fuelPercent}%`}
+                                aria-valuemin={0}
+                                aria-valuemax={100}
+                                aria-valuenow={asset.fuelPercent}
+                              >
+                                <div className={`h-full rounded-full ${fuelTone}`} style={{ width: `${asset.fuelPercent}%` }} />
+                              </div>
+                              <span className="min-w-9 text-xs font-medium tabular-nums text-[#566172]">
+                                {asset.fuelPercent}%
+                              </span>
+                            </div>
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-4 text-sm tabular-nums text-[#566172]">
+                            {asset.lastServiceDate}
+                          </td>
+                          <td className="max-w-56 px-4 py-4 text-xs leading-5 text-[#687281]">
+                            {asset.reasons.length > 0 ? asset.reasons.join('; ') : 'No active alerts'}
+                          </td>
+                          {operator && (
+                            <td className="px-5 py-4 text-right">
+                              <button
+                                onClick={() => setEditing(asset)}
+                                className="rounded-lg border border-[#ded8cb] px-3 py-1.5 text-xs font-semibold text-[#455166] transition hover:border-[#c7a14a] hover:bg-[#fbf8ef] hover:text-[#172235]"
+                              >
+                                Edit
+                              </button>
+                            </td>
+                          )}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
-              <h3 className="mt-4 font-semibold text-[#27364a]">No assets match these filters</h3>
-              <p className="mt-1 text-sm text-[#7a8390]">Try another status or asset type.</p>
-            </div>
+              {data.items.length === 0 && (
+                <div className="px-6 py-16 text-center">
+                  <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-[#f3f0e9] text-xl text-[#8d7848]">
+                    —
+                  </div>
+                  <h3 className="mt-4 font-semibold text-[#27364a]">No assets match these filters</h3>
+                  <p className="mt-1 text-sm text-[#7a8390]">Try another status or asset type.</p>
+                </div>
+              )}
+            </>
+          ) : (
+            <AssetMap
+              assets={data.items}
+              operator={operator}
+              onEdit={(asset) => setEditing(asset)}
+            />
           )}
 
           <footer className="flex flex-col gap-3 border-t border-[#eee9df] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">

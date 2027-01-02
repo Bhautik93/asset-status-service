@@ -33,6 +33,8 @@ All API paths below can be reached through the dashboard's `/api` proxy. Login u
 
 A reading includes `assetId`, `type`, `latitude`, `longitude`, `fuelPercent`, `lastServiceDate` (`YYYY-MM-DD`), and `faultCodes`. Status rules are loaded from [`backend/config/rules.json`](backend/config/rules.json): fuel below the configured critical threshold or any fault code is Critical; low fuel and service more than the configured grace period overdue are Warning. Critical takes precedence over Warning. Every asset create/update is committed atomically with its audit entry.
 
+The dashboard's Map view uses locally bundled Natural Earth country boundaries and the reading coordinates; it does not request public map tiles. Status/type filters and pagination are shared with the list view, and selecting a marker shows the asset details.
+
 ## Development checks
 
 Run backend tests and type-check:

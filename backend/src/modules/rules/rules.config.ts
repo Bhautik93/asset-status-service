@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
 const rulesSchema = z.object({
@@ -10,6 +11,9 @@ const rulesSchema = z.object({
 
 export type RulesConfig = z.infer<typeof rulesSchema>;
 
-export function loadRules(path = process.env.RULES_PATH ?? 'config/rules.json'): RulesConfig {
+// Resolved from this file, so Vercel sees the dependency and bundles the JSON.
+const defaultPath = fileURLToPath(new URL('../../../config/rules.json', import.meta.url));
+
+export function loadRules(path = process.env.RULES_PATH ?? defaultPath): RulesConfig {
   return rulesSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
 }

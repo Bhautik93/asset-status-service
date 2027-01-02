@@ -64,8 +64,8 @@ export default function LoginPage() {
               <p className="mt-1 text-xs font-medium text-slate-300">One operational picture</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/[0.045] p-4">
-              <p className="font-serif text-2xl text-[#e1c477]">24/7</p>
-              <p className="mt-1 text-xs font-medium text-slate-300">Status at a glance</p>
+              <p className="font-serif text-2xl text-[#e1c477]">03</p>
+              <p className="mt-1 text-xs font-medium text-slate-300">Status levels</p>
             </div>
           </div>
         </div>

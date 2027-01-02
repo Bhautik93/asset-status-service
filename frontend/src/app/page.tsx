@@ -242,8 +242,8 @@ export default function Dashboard() {
             </p>
           </div>
           <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#d9d2c5] bg-white/70 px-3.5 py-2 text-xs font-medium text-[#475366]">
-            <span className="size-2 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,0.12)]" />
-            Monitoring active
+            <span className="size-2 rounded-full bg-[#c7a14a]" />
+            Asset overview
           </div>
         </section>
 
